@@ -1,0 +1,44 @@
+{% extends 'parser_app/base.html' %}
+{% block content %}
+<h2>Upload Resume</h2>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Upload & Parse</button>
+</form>
+
+<h3>Your Uploaded Resumes</h3>
+{% if history %}
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Skills</th>
+        <th>Experience</th>
+        <th>Uploaded On</th>
+        <th>Action</th>
+    </tr>
+    {% for c in history %}
+    <tr>
+        <td>{{ c.name }}</td>
+        <td>{{ c.email }}</td>
+        <td>{{ c.skills|truncatechars:50 }}</td>
+        <td>
+            {% if c.experience_years is not None %}
+                {{ c.experience_years }} yrs{% if c.experience_months %} {{ c.experience_months }} months{% endif %}
+            {% else %}
+                N/A
+            {% endif %}
+        </td>
+        <td>{{ c.created_at|date:"d M Y H:i" }}</td>
+        <td>
+            <a href="{% url 'result' c.id %}">View</a> |
+            <a href="{% url 'delete_candidate' c.id %}" onclick="return confirm('Delete this resume?');">Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No resumes uploaded yet.</p>
+{% endif %}
+{% endblock %}

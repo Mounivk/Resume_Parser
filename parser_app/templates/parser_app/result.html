@@ -1,0 +1,39 @@
+{% extends 'parser_app/base.html' %}
+{% block content %}
+<h2>Parsed Resume Details</h2>
+
+<table>
+    <tr><th>Name</th><td>{{ candidate.name }}</td></tr>
+    <tr><th>Email</th><td>{{ candidate.email }}</td></tr>
+    <tr><th>Phone</th><td>{{ candidate.phone }}</td></tr>
+<tr>
+    <th>Experience</th>
+    <td>
+        {% if candidate.experience_years is not None %}
+            {% if candidate.experience_years > 0 %}{{ candidate.experience_years }} year{{ candidate.experience_years|pluralize }}{% if candidate.experience_months %} {{ candidate.experience_months }} month{{ candidate.experience_months|pluralize }}{% endif %}
+            {% elif candidate.experience_months %}{{ candidate.experience_months }} month{{ candidate.experience_months|pluralize }}
+            {% else %}Less than a month
+            {% endif %}
+        {% else %}
+            Not specified
+        {% endif %}
+    </td>
+</tr>
+    <tr><th>Education</th><td>{{ candidate.education|default:"Not found" }}</td></tr>
+</table>
+
+<h3>Skills</h3>
+{% if skills_list %}
+    {% for skill in skills_list %}
+        <span class="skill-tag">{{ skill }}</span>
+    {% endfor %}
+{% else %}
+    <p>No skills detected.</p>
+{% endif %}
+
+<h3>Resume File</h3>
+<p><a href="{{ candidate.resume_file.url }}" target="_blank">View Original Resume</a></p>
+
+<br><br>
+<a href="{% url 'upload' %}">⬅ Upload Another Resume</a>
+{% endblock %}
